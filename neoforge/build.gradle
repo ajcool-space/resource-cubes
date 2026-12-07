@@ -1,0 +1,22 @@
+plugins {
+    id('net.neoforged.moddev')
+}
+
+neoForge {
+    version = neoforge_api_version
+
+    runs {
+        client {
+            client()
+            programArguments.addAll(rootProject.ext.devClientArgs)
+        }
+
+        server { server() }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}

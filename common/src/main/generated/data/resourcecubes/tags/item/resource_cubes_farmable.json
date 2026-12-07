@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#resourcecubes:resource_cubes_rarity/very_common",
+    "#resourcecubes:resource_cubes_rarity/common",
+    "#resourcecubes:resource_cubes_rarity/uncommon",
+    "#resourcecubes:resource_cubes_rarity/rare",
+    "#resourcecubes:resource_cubes_rarity/very_rare",
+    "minecraft:bee_nest",
+    "minecraft:beehive"
+  ]
+}

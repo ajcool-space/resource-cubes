@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "Resource Cubes",
+  "description": "Passive resource farming with Sulfur Cubes.",
+  "authors": ["Ajcool"],
+  "icon": "assets/icon.png",
+  "contact": {
+    "homepage": "${mod_homepage}",
+    "sources": "${mod_source}",
+    "issues": "${mod_issue_tracker}"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "space.ajcool.resourcecubes.fabric.ResourceCubesFabric"
+    ],
+    "fabric-datagen": [
+      "space.ajcool.resourcecubes.fabric.datagen.ResourceCubesDataGenerator"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "minecraft": "${minecraft_version}"
+  },
+  "mixins": [
+    "${mod_id}.mixins.json"
+  ]
+}
