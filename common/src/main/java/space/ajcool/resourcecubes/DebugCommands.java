@@ -1,6 +1,7 @@
 package space.ajcool.resourcecubes;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -24,53 +25,66 @@ public class DebugCommands
         dispatcher.register(
                 Commands.literal("resourcecubes")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("forcedrop").executes(ctx ->
-                                                                     {
-                                                                         CommandSourceStack source = ctx.getSource();
-                                                                         ServerLevel level = source.getLevel();
+                        .then(Commands.literal("forcedrop").executes(DebugCommands::forceDrop)
+                        .then(Commands.literal("spawnall").executes(DebugCommands::spawnAll)))
+                        .then(Commands.literal("toggledebug").executes(DebugCommands::toggleDebug))
+        );
+    }
 
-                                                                         List<? extends SulfurCube> cubes = level.getEntities(EntityTypes.SULFUR_CUBE,
-                                                                                                                              cube -> cube.getItemBySlot(EquipmentSlot.BODY).is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE));
+    public static int toggleDebug(CommandContext<CommandSourceStack> ctx)
+    {
+        ResourceCubes.debugMode = !ResourceCubes.debugMode;
 
-                                                                         cubes.forEach(cube -> ((ResourceCube) cube).resourceCubes$setDropTime(0));
+        return 1;
+    }
 
-                                                                         source.sendSuccess(() -> Component.literal("Reset " + cubes.size() + " cube timers to 0s."), true);
+    public static int forceDrop(CommandContext<CommandSourceStack> ctx)
+    {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = source.getLevel();
 
-                                                                         return cubes.size();
-                                                                     }))
-                        .then(Commands.literal("spawnall").executes(ctx ->
-                                                                    {
-                                                                        CommandSourceStack source = ctx.getSource();
-                                                                        ServerLevel level = source.getLevel();
-                                                                        Direction facing = Direction.fromYRot(source.getRotation().y);
-                                                                        Direction right = facing.getClockWise();
-                                                                        BlockPos start = BlockPos.containing(source.getPosition()).relative(facing, 2);
+        List<? extends SulfurCube> cubes = level.getEntities(EntityTypes.SULFUR_CUBE,
+                                                             cube -> cube.getItemBySlot(EquipmentSlot.BODY).is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE));
 
-                                                                        int count = 0;
+        cubes.forEach(cube -> ((ResourceCube) cube).resourceCubes$setDropTime(0));
 
-                                                                        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE))
-                                                                        {
-                                                                            SulfurCube sulfurCube = EntityTypes.SULFUR_CUBE.create(level, EntitySpawnReason.COMMAND);
-                                                                            if (sulfurCube == null) continue;
+        source.sendSuccess(() -> Component.literal("Reset " + cubes.size() + " cube timers to 0s."), true);
 
-                                                                            int column = count % 10;
-                                                                            int row = count / 10;
-                                                                            BlockPos pos = start.relative(facing, column * 2).relative(right, row * 2);
+        return cubes.size();
+    }
 
-                                                                            sulfurCube.snapTo(Vec3.atBottomCenterOf(pos), facing.toYRot(), 0);
-                                                                            sulfurCube.setItemSlot(EquipmentSlot.BODY, new ItemStack(item));
-                                                                            sulfurCube.setPersistenceRequired();
-                                                                            sulfurCube.setSize(2, true);
+    public static int spawnAll(CommandContext<CommandSourceStack> ctx)
+    {
+        CommandSourceStack source = ctx.getSource();
+        ServerLevel level = source.getLevel();
+        Direction facing = Direction.fromYRot(source.getRotation().y);
+        Direction right = facing.getClockWise();
+        BlockPos start = BlockPos.containing(source.getPosition()).relative(facing, 2);
 
-                                                                            level.addFreshEntity(sulfurCube);
+        int count = 0;
 
-                                                                            count++;
-                                                                        }
+        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE))
+        {
+            SulfurCube sulfurCube = EntityTypes.SULFUR_CUBE.create(level, EntitySpawnReason.COMMAND);
+            if (sulfurCube == null) continue;
 
-                                                                        int finalCount = count;
-                                                                        source.sendSuccess(() -> Component.literal("Spawned " + finalCount + " cubes."), true);
+            int column = count % 10;
+            int row = count / 10;
+            BlockPos pos = start.relative(facing, column * 2).relative(right, row * 2);
 
-                                                                        return count;
-                                                                    })));
+            sulfurCube.snapTo(Vec3.atBottomCenterOf(pos), facing.toYRot(), 0);
+            sulfurCube.setItemSlot(EquipmentSlot.BODY, new ItemStack(item));
+            sulfurCube.setPersistenceRequired();
+            sulfurCube.setSize(2, true);
+
+            level.addFreshEntity(sulfurCube);
+
+            count++;
+        }
+
+        int finalCount = count;
+        source.sendSuccess(() -> Component.literal("Spawned " + finalCount + " cubes."), true);
+
+        return count;
     }
 }

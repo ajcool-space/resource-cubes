@@ -16,8 +16,6 @@ public class ResourceCubesNeoForge
 
         ResourceCubes.init(devMode);
 
-        if (!devMode) return;
-
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class,
                                        event -> DebugCommands.register(event.getDispatcher()));
     }

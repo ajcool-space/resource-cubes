@@ -50,6 +50,10 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
 
             this.setCustomNameVisible(true);
         }
+        {
+            this.setCustomName(Component.empty());
+            this.setCustomNameVisible(false);
+        }
 
         if (this.resourceCubes$dropTime == -1) return;
 

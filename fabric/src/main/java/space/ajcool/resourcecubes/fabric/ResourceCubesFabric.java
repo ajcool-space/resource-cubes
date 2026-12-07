@@ -15,8 +15,6 @@ public class ResourceCubesFabric implements ModInitializer
 
         ResourceCubes.init(devMode);
 
-        if (!devMode) return;
-
         CommandRegistrationCallback.EVENT.register(((dispatcher, _, _) ->
                 DebugCommands.register(dispatcher)));
     }
