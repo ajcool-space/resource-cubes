@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -59,7 +60,10 @@ public class ResourceDropLoot
         drops.forEach(drop -> sulfurCube.spawnAtLocation(level, drop.copyWithCount(1), equipmentSpawnOffset));
 
         if (bodyItemStack.is(ResourceCubesItemTags.RESOURCE_CUBES_DROP_EXPERIENCE))
-            blockState.spawnAfterBreak(level, sulfurCube.blockPosition(), ItemStack.EMPTY, true);
+        {
+            int xpCount = 3 + level.getRandom().nextInt(5) + level.getRandom().nextInt(5);
+            ExperienceOrb.award(level, Vec3.upFromBottomCenterOf(sulfurCube.blockPosition(), 0.5f), xpCount);
+        }
 
         sulfurCube.playSound(SoundEvents.SULFUR_CUBE_EJECT);
     }

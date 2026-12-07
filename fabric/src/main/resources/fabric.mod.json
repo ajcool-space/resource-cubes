@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "${mod_id",
+  "id": "${mod_id}",
   "version": "${mod_version}",
   "name": "Resource Cubes",
   "description": "Passive resource farming with Sulfur Cubes.",
