@@ -25,8 +25,8 @@ public class DebugCommands
         dispatcher.register(
                 Commands.literal("resourcecubes")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("forcedrop").executes(DebugCommands::forceDrop)
-                        .then(Commands.literal("spawnall").executes(DebugCommands::spawnAll)))
+                        .then(Commands.literal("forcedrop").executes(DebugCommands::forceDrop))
+                        .then(Commands.literal("spawnall").executes(DebugCommands::spawnAll))
                         .then(Commands.literal("toggledebug").executes(DebugCommands::toggleDebug))
         );
     }

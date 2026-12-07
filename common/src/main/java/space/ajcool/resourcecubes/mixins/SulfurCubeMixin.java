@@ -42,6 +42,10 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
     @Inject(method = "customServerAiStep", at = @At("TAIL"))
     private void resourceCubes$customServerAiStep(ServerLevel level, CallbackInfo ci)
     {
+        ItemStack swallowedItem = this.getItemBySlot(EquipmentSlot.BODY);
+        if (!swallowedItem.is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE)) return;
+
+        // TODO: Don't use the custom name, since it wipes the existing names a player sets.
         if (ResourceCubes.debugMode)
         {
             this.setCustomName(Component.literal(this.resourceCubes$dropTime < 0
@@ -50,6 +54,7 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
 
             this.setCustomNameVisible(true);
         }
+        else
         {
             this.setCustomName(Component.empty());
             this.setCustomNameVisible(false);
@@ -61,9 +66,6 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
 
         if (this.resourceCubes$dropTime <= 0 && this.isAlive() && this.shouldDropLoot(level))
         {
-            ItemStack swallowedItem = this.getItemBySlot(EquipmentSlot.BODY);
-            if (!swallowedItem.is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE)) return;
-
             ResourceDropLoot.drop((SulfurCube) (Object) this,level);
 
             this.resourceCubes$dropTime = this.resourceCubes$pickNextResourceDropTime();

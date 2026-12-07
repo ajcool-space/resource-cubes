@@ -2,16 +2,38 @@ plugins {
     id('net.neoforged.moddev')
 }
 
+// 'datagen' only needs to live in the development sphere and won't get built into production jars.
+sourceSets {
+    datagen {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
+
 neoForge {
     // Vanilla-only mode, sorry if you like strawberry or chocolate...
     neoFormVersion = neoform_version
+
+    // Adds our own data gen to :common:runData
+    runs {
+        data {
+            serverData()
+            sourceSet = sourceSets.datagen
+
+            mainClass = 'space.ajcool.resourcecubes.datagen.ResourceCubesDataGenerator'
+            programArguments.add(file('src/main/generated').absolutePath)
+        }
+    }
 }
+
+neoForge.addModdingDependenciesTo(sourceSets.datagen)
 
 dependencies {
     compileOnly("net.fabricmc:sponge-mixin:${mixin_annotations_version}")
 }
 
-// Allow other modules to find our src files.
+// Allow other modules to find our files.
 configurations {
     commonJava { canBeResolved = false; canBeConsumed = true }
     commonResources { canBeResolved = false; canBeConsumed = true }

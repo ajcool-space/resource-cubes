@@ -16,9 +16,6 @@
   "entrypoints": {
     "main": [
       "space.ajcool.resourcecubes.fabric.ResourceCubesFabric"
-    ],
-    "fabric-datagen": [
-      "space.ajcool.resourcecubes.fabric.datagen.ResourceCubesDataGenerator"
     ]
   },
   "depends": {
