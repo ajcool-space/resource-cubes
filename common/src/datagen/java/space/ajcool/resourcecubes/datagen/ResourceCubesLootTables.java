@@ -1,8 +1,13 @@
-package space.ajcool.resourcecubes.fabric.datagen;
+package space.ajcool.resourcecubes.datagen;
 
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.registries.RegistriesDatapackGenerator;
+import net.minecraft.data.registries.RegistryPatchGenerator;
+import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -14,14 +19,13 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
-import org.jspecify.annotations.NonNull;
 import space.ajcool.resourcecubes.ResourceDropLoot;
 
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 
-public class ResourceCubesLootTableGenerator extends SimpleFabricLootTableSubProvider
+public class ResourceCubesLootTables
 {
     private static final Map<Block, ItemLike> LEAF_SAPLINGS = Map.ofEntries(
             Map.entry(Blocks.OAK_LEAVES, Blocks.OAK_SAPLING),
@@ -39,13 +43,29 @@ public class ResourceCubesLootTableGenerator extends SimpleFabricLootTableSubPro
             Map.entry(Blocks.FLOWERING_AZALEA_LEAVES, Blocks.FLOWERING_AZALEA)
     );
 
-    public ResourceCubesLootTableGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookupFuture)
+    public static DataProvider provider(PackOutput output, CompletableFuture<HolderLookup.Provider> worldRegistries, CompletableFuture<HolderLookup.Provider> reloadableRegistries)
     {
-        super(output, registryLookupFuture, LootContextParamSets.BLOCK);
+        RegistrySetBuilder tables = new RegistrySetBuilder()
+                .add(
+                        Registries.LOOT_TABLE,context ->
+                        {
+                            generate((key, builder) ->
+                                     {
+                                         context.register(key, builder.setParamSet(LootContextParamSets.BLOCK).build());
+                                     });
+                        }
+                );
+
+        return new RegistriesDatapackGenerator(
+                output,
+                "Resource Cubes loot tables",
+                RegistryDataLoader.RELOADABLE_REGISTRIES,
+                RegistryPatchGenerator.createReloadableLookup(worldRegistries, reloadableRegistries, tables)
+                        .thenApply(RegistrySetBuilder.PatchedRegistries::patches)
+        );
     }
 
-    @Override
-    public void generate(@NonNull BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer)
+    private static void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer)
     {
         biConsumer.accept(ResourceDropLoot.lootTableKeyFor(Blocks.GRAVEL), singleItem(Items.FLINT));
         biConsumer.accept(ResourceDropLoot.lootTableKeyFor(Blocks.BEEHIVE), singleItem(Items.HONEYCOMB));
@@ -55,30 +75,31 @@ public class ResourceCubesLootTableGenerator extends SimpleFabricLootTableSubPro
 
         biConsumer.accept(ResourceDropLoot.lootTableKeyFor(Blocks.MANGROVE_LEAVES), singleItem(Items.STICK));
 
-        LEAF_SAPLINGS.forEach((leaves, sapling) -> {
-            int saplingWeight = leaves == Blocks.JUNGLE_LEAVES ? 5 : 10;
-            boolean hasApples = leaves == Blocks.OAK_LEAVES || leaves == Blocks.DARK_OAK_LEAVES;
+        LEAF_SAPLINGS.forEach((leaves, sapling) ->
+                              {
+                                  int saplingWeight = leaves == Blocks.JUNGLE_LEAVES ? 5 : 10;
+                                  boolean hasApples = leaves == Blocks.OAK_LEAVES || leaves == Blocks.DARK_OAK_LEAVES;
 
-            if (hasApples)
-            {
-                biConsumer.accept(ResourceDropLoot.lootTableKeyFor(leaves),
-                        lootPool(
-                                weightedItem(sapling, saplingWeight),
-                                weightedItem(Items.STICK, 4),
-                                weightedItem(Items.APPLE, 1)
-                        )
-                );
-            }
-            else
-            {
-                biConsumer.accept(ResourceDropLoot.lootTableKeyFor(leaves),
-                        lootPool(
-                                weightedItem(sapling, saplingWeight),
-                                weightedItem(Items.STICK, 4)
-                        )
-                );
-            }
-        });
+                                  if (hasApples)
+                                  {
+                                      biConsumer.accept(ResourceDropLoot.lootTableKeyFor(leaves),
+                                                        lootPool(
+                                                                weightedItem(sapling, saplingWeight),
+                                                                weightedItem(Items.STICK, 4),
+                                                                weightedItem(Items.APPLE, 1)
+                                                        )
+                                      );
+                                  }
+                                  else
+                                  {
+                                      biConsumer.accept(ResourceDropLoot.lootTableKeyFor(leaves),
+                                                        lootPool(
+                                                                weightedItem(sapling, saplingWeight),
+                                                                weightedItem(Items.STICK, 4)
+                                                        )
+                                      );
+                                  }
+                              });
     }
 
     private static LootTable.Builder lootPool(LootPoolEntryContainer.Builder<?>... entries)

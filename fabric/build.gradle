@@ -8,14 +8,6 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 }
 
-fabricApi {
-    configureDataGeneration {
-        client = true
-        outputDirectory = rootProject.file('common/src/main/generated')
-        addToResources = false
-    }
-}
-
 loom {
     runs {
         client {
