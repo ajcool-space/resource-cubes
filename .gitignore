@@ -69,4 +69,6 @@ bin/
 # fabric
 
 run/
-/src/main/generated/.cache/
+/common/src/main/generated/.cache/
+
+.env
