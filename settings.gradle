@@ -13,4 +13,8 @@ pluginManagement {
     }
 }
 
-include('common', 'fabric', 'neoforge')
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+include('common', 'fabric', 'neoforge', 'forge')
