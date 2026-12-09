@@ -2,6 +2,13 @@ plugins {
     id('net.neoforged.moddev')
 }
 
+sourceSets {
+    client {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
+
 neoForge {
     version = neoforge_api_version
 
@@ -17,6 +24,13 @@ neoForge {
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)
+            sourceSet(sourceSets.client)
         }
     }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.client)
+
+tasks.named('jar', Jar) {
+    from(sourceSets.client.output)
 }

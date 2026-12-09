@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "space.ajcool.resourcecubes.client.mixins",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientDebugSubscriberMixin",
+    "DebugScreenEntriesMixin",
+    "DebugRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

@@ -4,12 +4,22 @@ plugins {
 
 // 'datagen' only needs to live in the development sphere and won't get built into production jars.
 sourceSets {
+    client {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+
     datagen {
         compileClasspath += main.output
         runtimeClasspath += main.output
     }
 }
 
+java {
+    registerFeature('client') {
+        usingSourceSet(sourceSets.client)
+    }
+}
 
 neoForge {
     // Vanilla-only mode, sorry if you like strawberry or chocolate...
@@ -27,20 +37,27 @@ neoForge {
     }
 }
 
+neoForge.addModdingDependenciesTo(sourceSets.client)
 neoForge.addModdingDependenciesTo(sourceSets.datagen)
 
 dependencies {
     compileOnly("net.fabricmc:sponge-mixin:${mixin_annotations_version}")
+    clientCompileOnly("net.fabricmc:sponge-mixin:${mixin_annotations_version}")
 }
 
 // Allow other modules to find our files.
 configurations {
     commonJava { canBeResolved = false; canBeConsumed = true }
     commonResources { canBeResolved = false; canBeConsumed = true }
+    commonClientJava { canBeResolved = false; canBeConsumed = true }
+    commonClientResources { canBeResolved = false; canBeConsumed = true }
 }
 
 artifacts {
     commonJava(sourceSets.main.java.sourceDirectories.singleFile)
     commonResources(file('src/main/resources'))
     commonResources(file('src/main/generated'))
+
+    commonClientJava(sourceSets.client.java.sourceDirectories.singleFile)
+    commonClientResources(file('src/client/resources'))
 }

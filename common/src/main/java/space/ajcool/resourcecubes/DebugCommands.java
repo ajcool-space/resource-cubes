@@ -28,15 +28,7 @@ public class DebugCommands
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("forcedrop").executes(DebugCommands::forceDrop))
                         .then(Commands.literal("spawnall").executes(DebugCommands::spawnAll))
-                        .then(Commands.literal("toggledebug").executes(DebugCommands::toggleDebug))
         );
-    }
-
-    public static int toggleDebug(CommandContext<CommandSourceStack> ctx)
-    {
-        ResourceCubes.debugMode = !ResourceCubes.debugMode;
-
-        return 1;
     }
 
     public static int forceDrop(CommandContext<CommandSourceStack> ctx)
