@@ -9,6 +9,15 @@ dependencies {
 }
 
 loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.client)
+        }
+    }
+
     runs {
         client {
             programArguments.addAll(rootProject.ext.devClientArgs)

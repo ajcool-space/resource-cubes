@@ -46,7 +46,7 @@ public class ResourceDropLoot
                 .getLootTable(lootTableKeyFor(blockState.getBlock()));
 
         List<ItemStack> drops = lootTable == LootTable.EMPTY
-                ? Block.getDrops(blockState, level, blockPos, null)
+                ? Block.getDrops(blockState, level, blockPos, null, sulfurCube, ItemStack.EMPTY)
                 : lootTable.getRandomItems(
                         new LootParams.Builder(level)
                         .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))

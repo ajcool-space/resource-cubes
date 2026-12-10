@@ -1,13 +1,15 @@
 package space.ajcool.resourcecubes.mixins;
 
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.StringUtil;
+import net.minecraft.util.debug.DebugValueSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.cubemob.AbstractCubeMob;
 import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -45,28 +47,13 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
         ItemStack swallowedItem = this.getItemBySlot(EquipmentSlot.BODY);
         if (!swallowedItem.is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE)) return;
 
-        // TODO: Don't use the custom name, since it wipes the existing names a player sets.
-        if (ResourceCubes.debugMode)
-        {
-            this.setCustomName(Component.literal(this.resourceCubes$dropTime < 0
-                    ? "00:00"
-                    : StringUtil.formatTickDuration(this.resourceCubes$dropTime, 20f)));
-
-            this.setCustomNameVisible(true);
-        }
-        else
-        {
-            this.setCustomName(Component.empty());
-            this.setCustomNameVisible(false);
-        }
-
         if (this.resourceCubes$dropTime == -1) return;
 
         if (this.resourceCubes$dropTime > 0) this.resourceCubes$dropTime--;
 
         if (this.resourceCubes$dropTime <= 0 && this.isAlive() && this.shouldDropLoot(level))
         {
-            ResourceDropLoot.drop((SulfurCube) (Object) this,level);
+            ResourceDropLoot.drop((SulfurCube) (Object) this, level);
 
             this.resourceCubes$dropTime = this.resourceCubes$pickNextResourceDropTime();
         }
@@ -82,6 +69,20 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
     private void resourceCubes$readAdditionalSaveData(final ValueInput input, CallbackInfo ci)
     {
         this.resourceCubes$dropTime = input.getIntOr(MOD_ID + ":drop_time", -1);
+    }
+
+    @Inject(method = "saveToBucketTag", at = @At("TAIL"))
+    private void resourceCubes$saveToBucketTag(ItemStack bucket, CallbackInfo ci)
+    {
+        CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> {
+            tag.putInt(MOD_ID + ":drop_time", this.resourceCubes$dropTime);
+        });
+    }
+
+    @Inject(method = "loadFromBucketTag", at = @At("TAIL"))
+    public void resourceCubes$loadFromBucketTag(CompoundTag tag, CallbackInfo ci)
+    {
+        this.resourceCubes$dropTime = tag.getIntOr(MOD_ID + ":drop_time", -1);
     }
 
     @Inject(method = "collectEquipmentChanges", at = @At("HEAD"))
@@ -102,5 +103,14 @@ public abstract class SulfurCubeMixin extends AbstractCubeMob implements Resourc
         ItemStack swallowedItem = this.getItemBySlot(EquipmentSlot.BODY);
         if (!swallowedItem.is(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE)) return -1;
         return ResourceRarity.of(swallowedItem).pickTickCount(this.random);
+    }
+
+    @Override
+    public void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration)
+    {
+        super.registerDebugValues(level, registration);
+
+        registration.register(ResourceCubes.DROP_TIMER,
+                              () -> this.resourceCubes$dropTime >= 0 ? this.resourceCubes$dropTime : null);
     }
 }

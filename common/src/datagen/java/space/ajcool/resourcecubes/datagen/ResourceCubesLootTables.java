@@ -75,6 +75,8 @@ public class ResourceCubesLootTables
 
         biConsumer.accept(ResourceDropLoot.lootTableKeyFor(Blocks.MANGROVE_LEAVES), singleItem(Items.STICK));
 
+        biConsumer.accept(ResourceDropLoot.lootTableKeyFor(Blocks.BRITTLE_ICE), singleItem(Items.ICE_BALL));
+
         LEAF_SAPLINGS.forEach((leaves, sapling) ->
                               {
                                   int saplingWeight = leaves == Blocks.JUNGLE_LEAVES ? 5 : 10;

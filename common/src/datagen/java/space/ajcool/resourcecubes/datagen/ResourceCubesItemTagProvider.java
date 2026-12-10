@@ -77,7 +77,8 @@ public class ResourceCubesItemTagProvider extends TagsProvider<Item>
         tag(ResourceRarity.COMMON.tag)
                 .add(
                         BlockItemIds.NETHER_GOLD_ORE,
-                        BlockItemIds.SCULK
+                        BlockItemIds.SCULK,
+                        BlockItemIds.BRITTLE_ICE
                 )
                 .addTag(ItemTags.COPPER_ORES)
                 .addTag(ItemTags.IRON_ORES);
@@ -104,6 +105,11 @@ public class ResourceCubesItemTagProvider extends TagsProvider<Item>
 
         tag(ItemTags.SULFUR_CUBE_SWALLOWABLE)
                 .addTag(ResourceCubesItemTags.RESOURCE_CUBES_FARMABLE);
+
+        tag(ItemTags.SULFUR_CUBE_ARCHETYPE_FAST_SLIDING)
+                .add(
+                        BlockItemIds.BRITTLE_ICE
+                );
 
         tag(ItemTags.SULFUR_CUBE_ARCHETYPE_BOUNCY)
                 .add(

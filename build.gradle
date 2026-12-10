@@ -73,12 +73,38 @@ configure(subprojects - project(':common')) {
     configurations {
         commonJava { canBeResolved = true; canBeConsumed = false }
         commonResources { canBeResolved = true; canBeConsumed = false }
+        commonClientJava { canBeResolved = true; canBeConsumed = false }
+        commonClientResources { canBeResolved = true; canBeConsumed = false }
     }
 
     dependencies {
         commonJava(project(path: ':common', configuration: 'commonJava'))
         commonResources(project(path: ':common', configuration: "commonResources"))
+        commonClientJava(project(path: ':common', configuration: 'commonClientJava'))
+        commonClientResources(project(path: ':common', configuration: 'commonClientResources'))
         compileOnly(project(':common'))
+    }
+
+    sourceSets.matching { it.name == 'client' }.configureEach { client ->
+        tasks.named(client.compileJavaTaskName) {
+            dependsOn(configurations.commonClientJava)
+            source(configurations.commonClientJava)
+        }
+
+        tasks.named(client.processResourcesTaskName) {
+            dependsOn(configurations.commonClientResources)
+            from(configurations.commonClientResources)
+        }
+
+        configurations.named(client.compileOnlyConfigurationName) {
+            extendsFrom(configurations.compileOnly)
+        }
+
+        dependencies {
+            add(client.compileOnlyConfigurationName, project(':common')) {
+                capabilities { requireCapability("${group}:common-client") }
+            }
+        }
     }
 
     tasks.named('compileJava') {
@@ -94,8 +120,16 @@ configure(subprojects - project(':common')) {
     }
 
     tasks.named('sourcesJar') {
-        dependsOn(configurations.commonJava, configurations.commonResources)
+        dependsOn(
+                configurations.commonJava,
+                configurations.commonResources,
+                configurations.commonClientJava,
+                configurations.commonClientResources
+        )
+
         from(configurations.commonJava)
         from(configurations.commonResources)
+        from(configurations.commonClientJava)
+        from(configurations.commonClientResources)
     }
 }
